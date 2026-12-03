@@ -137,7 +137,7 @@ defineEmits([
 <style scoped>
 .table-container {
   background: white;
-  border-radius: 12px;
+  border-radius: 60px;
   padding: 22px;
   box-shadow: 0 2px 10px rgba(0,0,0,0.04);
 }
@@ -153,13 +153,13 @@ defineEmits([
 
 .table-header h2 {
   color: #172554;
-  font-size: 19px;
+  font-size: 23px;
   margin-bottom: 5px;
 }
 
 .table-header p {
   color: #64748b;
-  font-size: 13px;
+  font-size: 18px;
 }
 
 .table-actions {
@@ -200,6 +200,7 @@ defineEmits([
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
+  
 }
 
 table {
@@ -211,7 +212,7 @@ table {
 th {
   background: #f1f5f9;
   color: #475569;
-  font-size: 12px;
+  font-size: 17px;
   text-align: left;
   padding: 14px 12px;
 }
@@ -219,7 +220,7 @@ th {
 td {
   padding: 15px 12px;
   border-bottom: 1px solid #e2e8f0;
-  font-size: 13px;
+  font-size: 16px;
   color: #334155;
 }
 
@@ -232,7 +233,7 @@ tr:hover td {
   color: #1d4ed8;
   padding: 5px 9px;
   border-radius: 15px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .action-buttons {
@@ -246,7 +247,7 @@ tr:hover td {
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .edit-btn {
@@ -267,7 +268,7 @@ tr:hover td {
 
 .table-footer {
   margin-top: 18px;
-  font-size: 12px;
+  font-size: 14px;
   color: #64748b;
 }
 

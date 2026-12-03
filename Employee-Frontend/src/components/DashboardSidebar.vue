@@ -88,7 +88,7 @@ defineEmits(['add', 'logout'])
   text-align: left;
   cursor: pointer;
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .menu-item span,

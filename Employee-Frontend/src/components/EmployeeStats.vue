@@ -46,7 +46,7 @@ defineProps({
 .stat-card {
   background: white;
   padding: 24px;
-  border-radius: 12px;
+  border-radius: 60px;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -72,8 +72,8 @@ defineProps({
 
 .stat-card p {
   color: #64748b;
-  font-size: 13px;
-  margin-bottom: 7px;
+  font-size: 15px;
+  margin-bottom: 5px;
 }
 
 .stat-card h2 {

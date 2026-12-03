@@ -31,12 +31,13 @@
         <div class="user-profile">
           <div class="user-avatar">A</div>
           <span>Administrator</span>
+          <p></p>
         </div>
       </header>
 
       <!-- Statistics -->
       <EmployeeStats
-        :total-employees="employees.length"
+        :totalEmployees="employees.length"
         :departments="departmentCount"
       />
 
@@ -44,8 +45,8 @@
       <EmployeeTable
         :employees="filteredEmployees"
         :loading="loading"
-        :total-employees="employees.length"
-        v-model:search-query="searchQuery"
+        :totalEmployees="employees.length"
+        v-model:searchQuery="searchQuery"
         @refresh="fetchEmployees"
         @add="openAddModal"
         @edit="openEditModal"
@@ -421,7 +422,7 @@ onMounted(() => {
 
 .dashboard-header p {
   color: #64748b;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .user-profile {
@@ -429,7 +430,7 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   color: #334155;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .user-avatar {
