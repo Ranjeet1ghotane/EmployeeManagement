@@ -101,7 +101,7 @@ const login = async () => {
 
     // Step 7: Navigate to Employee Dashboard
     try {
-        await router.push("/");
+        await router.push("/EmployeeDashboard");
     } catch (navigationError) {
         console.error("Navigation Error:", navigationError);
         message.value = "Login successful, but dashboard navigation failed.";
