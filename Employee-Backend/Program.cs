@@ -33,6 +33,7 @@ builder.Services
         options.Password.RequireLowercase = true;
         options.Password.RequireNonAlphanumeric = true;
     })
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 // JWT Authentication
@@ -71,6 +72,8 @@ builder.Services
                 ClockSkew = TimeSpan.Zero
             };
     });
+// Authorization
+builder.Services.AddAuthorization();
 
 // Application services
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -90,6 +93,7 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+
 
 
 var app = builder.Build();

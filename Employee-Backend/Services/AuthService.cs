@@ -1,6 +1,9 @@
-﻿using EmployeeManagement.API.DTOs.Auth;
+﻿
+using EmployeeManagement.API.DTOs.Auth;
 using EmployeeManagement.API.Interfaces;
 using EmployeeManagement.API.Models;
+using EmployeeManagement.Interfaces;
+using EmployeeManagement.Models;
 using Microsoft.AspNetCore.Identity;
 
 namespace EmployeeManagement.API.Services
@@ -9,13 +12,16 @@ namespace EmployeeManagement.API.Services
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IJwtTokenService _jwtTokenService;
+        private readonly IEmployeeRepository _employeeRepository;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
-            IJwtTokenService jwtTokenService)
+            IJwtTokenService jwtTokenService,
+            IEmployeeRepository employeeRepository)
         {
             _userManager = userManager;
             _jwtTokenService = jwtTokenService;
+            _employeeRepository = employeeRepository;
         }
 
         public async Task<string?> Register(RegisterDto dto)
@@ -32,9 +38,11 @@ namespace EmployeeManagement.API.Services
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
                 Email = dto.Email,
-                UserName = dto.Email
+                UserName = dto.Email,
+                PhoneNumber = dto.PhoneNumber
             };
 
+            // Create Identity user
             var result = await _userManager.CreateAsync(
                 user,
                 dto.Password
@@ -46,6 +54,47 @@ namespace EmployeeManagement.API.Services
                     ", ",
                     result.Errors.Select(e => e.Description)
                 );
+            }
+
+            // Assign Employee role
+            var roleResult = await _userManager.AddToRoleAsync(
+                user,
+                "Employee"
+            );
+
+            if (!roleResult.Succeeded)
+            {
+                await _userManager.DeleteAsync(user);
+
+                return string.Join(
+                    ", ",
+                    roleResult.Errors.Select(e => e.Description)
+                );
+            }
+
+            // Create Employee record and link it to Identity user
+            try
+            {
+                var employee = new Employee
+                {
+                    FirstName = dto.FirstName,
+                    LastName = dto.LastName,
+                    Email = dto.Email,
+                    PhoneNumber = dto.PhoneNumber,
+                    Department = dto.Department,
+                    Salary = 0m,
+
+                    ApplicationUserId = user.Id
+                };
+
+                await _employeeRepository.AddAsync(employee);
+            }
+            catch
+            {
+                await _userManager.RemoveFromRoleAsync(user, "Employee");
+                await _userManager.DeleteAsync(user);
+
+                return "Unable to create employee profile";
             }
 
             return null;
@@ -70,12 +119,22 @@ namespace EmployeeManagement.API.Services
                 return null;
             }
 
-            var token = _jwtTokenService.GenerateToken(user);
+            var roles = await _userManager.GetRolesAsync(user);
+           
+            if (!roles.Any())
+            {
+                return null;
+            }
+
+            var token = await _jwtTokenService.GenerateToken(user);
+
+            var role = roles.FirstOrDefault();
 
             return new AuthResponseDto
             {
                 Token = token,
                 Email = user.Email!,
+                Role = role ?? "",
                 Expiration = DateTime.UtcNow.AddMinutes(60)
             };
         }

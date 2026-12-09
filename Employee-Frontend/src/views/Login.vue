@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
@@ -23,6 +22,7 @@ const login = async () => {
 
   isLoading.value = true;
 
+  let role = "";
   try {
     const payload = {
       email: loginData.value.email.trim(),
@@ -38,12 +38,15 @@ const login = async () => {
     }
 
     localStorage.setItem("token", token);
+    role = response.data?.role;
+
+    if (!role) {
+      throw new Error("Login response does not contain a user role.");
+    }
 
     const user = {
       email: response.data.email || payload.email,
-      roles: Array.isArray(response.data.roles)
-        ? response.data.roles
-        : []
+      role: role
     };
 
     localStorage.setItem("user", JSON.stringify(user));
@@ -81,7 +84,13 @@ const login = async () => {
   }
 
   try {
-    await router.push("/EmployeeDashboard");
+    if (role === "Administrator") {
+      await router.push("/EmployeeDashboard");
+    } else if (role === "Employee") {
+      await router.push("/EmployeeHome");
+    } else {
+      throw new Error("Invalid user role.");
+    }
   } catch (navigationError) {
     console.error("Navigation Error:", navigationError);
     message.value = "Login successful, but dashboard navigation failed.";
@@ -168,15 +177,8 @@ const login = async () => {
 
               <div class="input-wrapper">
                 <span class="input-icon">✉</span>
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="name@example.com"
-                  v-model="loginData.email"
-                  autocomplete="username"
-                  required
-                  :disabled="isLoading"
-                />
+                <input id="email" type="email" placeholder="name@example.com" v-model="loginData.email"
+                  autocomplete="username" required :disabled="isLoading" />
               </div>
             </div>
 
@@ -185,36 +187,19 @@ const login = async () => {
 
               <div class="input-wrapper">
                 <span class="input-icon">⌑</span>
-                <input
-                  id="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  v-model="loginData.password"
-                  autocomplete="current-password"
-                  required
-                  :disabled="isLoading"
-                />
+                <input id="password" type="password" placeholder="Enter your password" v-model="loginData.password"
+                  autocomplete="current-password" required :disabled="isLoading" />
               </div>
             </div>
 
-            <button
-              type="submit"
-              class="submit-btn"
-              :disabled="isLoading"
-            >
+            <button type="submit" class="submit-btn" :disabled="isLoading">
               {{ isLoading ? "Signing in..." : "Sign In to Dashboard" }}
               <span v-if="!isLoading">→</span>
             </button>
 
           </form>
 
-          <p
-            v-if="message"
-            class="message"
-            :class="messageType"
-            role="status"
-            aria-live="polite"
-          >
+          <p v-if="message" class="message" :class="messageType" role="status" aria-live="polite">
             {{ message }}
           </p>
 
@@ -285,7 +270,7 @@ const login = async () => {
 .welcome-panel::after {
   content: "";
   position: absolute;
-  border: 1px solid rgba(255,255,255,0.13);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -340,7 +325,7 @@ const login = async () => {
   display: inline-block;
   padding: 8px 12px;
   border-radius: 20px;
-  background: rgba(255,255,255,0.13);
+  background: rgba(255, 255, 255, 0.13);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -357,7 +342,7 @@ const login = async () => {
   color: #bfdbfe;
 }
 
-.welcome-content > p {
+.welcome-content>p {
   color: #dbeafe;
   font-size: 15px;
   line-height: 1.8;
@@ -382,7 +367,7 @@ const login = async () => {
   height: 23px;
   display: grid;
   place-items: center;
-  background: rgba(255,255,255,0.18);
+  background: rgba(255, 255, 255, 0.18);
   border-radius: 50%;
   font-weight: 700;
 }
@@ -467,7 +452,7 @@ const login = async () => {
 .input-wrapper:focus-within {
   border-color: #2563eb;
   background: white;
-  box-shadow: 0 0 0 4px rgba(37,99,235,0.10);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
 }
 
 .input-icon {
@@ -510,7 +495,7 @@ const login = async () => {
 
 .submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(37,99,235,0.25);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
 }
 
 .submit-btn:disabled {

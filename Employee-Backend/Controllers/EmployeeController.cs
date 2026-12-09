@@ -2,9 +2,11 @@
 using EmployeeManagement.Interfaces;
 using EmployeeManagement.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EmployeeManagement.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     [Route("api/[controller]")]
     [ApiController]
     public class EmployeeController : ControllerBase

@@ -302,3 +302,4 @@ C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\refint\EmployeeManagemen
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\EmployeeManagement.pdb
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\EmployeeManagement.genruntimeconfig.cache
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\ref\EmployeeManagement.dll
+C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\EmployeeManagement.sourcelink.json
