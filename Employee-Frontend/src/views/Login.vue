@@ -191,6 +191,12 @@ const login = async () => {
                   autocomplete="current-password" required :disabled="isLoading" />
               </div>
             </div>
+            <!-- Forgot Password Link -->
+            <div class="forgot-password">
+              <router-link to="/forgot-password">
+                Forgot Password?
+              </router-link>
+            </div>
 
             <button type="submit" class="submit-btn" :disabled="isLoading">
               {{ isLoading ? "Signing in..." : "Sign In to Dashboard" }}
@@ -615,5 +621,19 @@ const login = async () => {
   .form-heading h2 {
     font-size: 25px;
   }
+  .forgot-password {
+  text-align: right;
+  margin: 8px 0 15px;
+}
+
+.forgot-password a {
+  color: #007bff;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.forgot-password a:hover {
+  text-decoration: underline;
+}
 }
 </style>

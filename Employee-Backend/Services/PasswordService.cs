@@ -18,9 +18,8 @@ namespace EmployeeManagement.API.Services
         private readonly IEmailService _emailService;
         private readonly IMemoryCache _cache;
 
-        /// <summary>
-        /// Initializes PasswordService with required dependencies.
-        /// </summary>
+        // Initializes PasswordService with required dependencies.
+     
         public PasswordService(
             UserManager<ApplicationUser> userManager,
             IEmailService emailService,
@@ -31,9 +30,9 @@ namespace EmployeeManagement.API.Services
             _cache = cache;
         }
 
-        /// <summary>
-        /// Generates a verification code and sends it to the user's email.
-        /// </summary>
+        
+        // Generates a verification code and sends it to the user's email.
+        
         public async Task<string?> ForgotPasswordAsync(string email)
         {
             var user = await _userManager.FindByEmailAsync(email);
@@ -84,9 +83,9 @@ namespace EmployeeManagement.API.Services
             return response;
         }
 
-        /// <summary>
-        /// Checks whether the entered verification code is valid.
-        /// </summary>
+      
+        // Checks whether the entered verification code is valid.
+        
         public Task<bool> VerifyCodeAsync(string email, string code)
         {
             string cacheKey = GetCacheKey(email);
@@ -108,9 +107,9 @@ namespace EmployeeManagement.API.Services
             return Task.FromResult(isValid);
         }
 
-        /// <summary>
-        /// Resets the user's password after validating the verification code.
-        /// </summary>
+        
+        // Resets the user's password after validating the verification code.
+      
         public async Task<string?> ResetPasswordAsync(
             string email,
             string code,
@@ -153,17 +152,16 @@ namespace EmployeeManagement.API.Services
             return null;
         }
 
-        /// <summary>
-        /// Creates a consistent cache key for the user's email.
-        /// </summary>
+       
+        // Creates a consistent cache key for the user's email.
+     
         private static string GetCacheKey(string email)
         {
             return $"PasswordReset_{email.Trim().ToUpperInvariant()}";
         }
 
-        /// <summary>
-        /// Stores temporary password reset information.
-        /// </summary>
+        // Stores temporary password reset information.
+       
         private sealed record PasswordResetData(
             byte[] CodeHash,
             string IdentityToken,

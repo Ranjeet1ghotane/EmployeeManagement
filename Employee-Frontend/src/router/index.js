@@ -5,6 +5,9 @@ import Login from '../views/Login.vue'
 import Register from '../views/Register.vue'
 import EmployeeDashboard from '../views/EmployeeDashboard.vue'
 import EmployeeHome from '../views/EmployeeHome.vue'
+import ForgotPassword from "../views/ForgotPassword.vue";
+import ResetPassword from "../views/ResetPassword.vue";
+import VerifyCode from "../views/VerifyCode.vue";
 
 const routes = [
   {
@@ -38,7 +41,22 @@ const routes = [
       requiresAuth: true,
       roles: ['Employee']
     }
-  }
+  },
+  {
+    path: '/forgot-password',
+    name: 'ForgotPassword',
+    component: ForgotPassword
+  },
+  {
+    path: '/verify-code',
+    name: 'VerifyCode',
+    component: VerifyCode
+  },
+  {
+    path: '/reset-password',
+    name: 'ResetPassword',
+    component: ResetPassword
+  },
 ]
 
 const router = createRouter({
