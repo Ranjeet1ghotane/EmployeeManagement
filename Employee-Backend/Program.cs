@@ -33,7 +33,9 @@ builder.Services
         options.Password.RequireLowercase = true;
         options.Password.RequireNonAlphanumeric = true;
     })
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
 
 // JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"]
@@ -71,6 +73,8 @@ builder.Services
                 ClockSkew = TimeSpan.Zero
             };
     });
+// Authorization
+builder.Services.AddAuthorization();
 
 // Application services
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -79,6 +83,10 @@ builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 // Your existing Employee services
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IPasswordService, PasswordService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 builder.Services.AddCors(options =>
 {
@@ -92,6 +100,7 @@ builder.Services.AddCors(options =>
 });
 
 
+
 var app = builder.Build();
 
 // Middleware
@@ -101,6 +110,7 @@ app.UseCors("VueFrontend");
 
 app.UseAuthentication();
 app.UseAuthorization();
+
 
 app.MapControllers();
 

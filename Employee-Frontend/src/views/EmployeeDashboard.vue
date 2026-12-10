@@ -395,6 +395,14 @@ onMounted(() => {
 </script>
 
 <style scoped>
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Dashboard Layout */
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
@@ -407,6 +415,7 @@ onMounted(() => {
   padding: 30px;
 }
 
+/* Dashboard Header */
 .dashboard-header {
   display: flex;
   justify-content: space-between;
@@ -444,8 +453,7 @@ onMounted(() => {
   font-weight: bold;
 }
 
-/* Modal */
-
+/* Modal Overlay */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -457,21 +465,24 @@ onMounted(() => {
   z-index: 1000;
 }
 
+/* Modal */
 .modal {
   background: white;
   width: 100%;
-  max-width: 600px;
-  border-radius: 14px;
-  padding: 28px;
+  max-width: 650px;
+  border-radius: 16px;
+  padding: 30px;
   max-height: 90vh;
   overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
 }
 
+/* Modal Header */
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 25px;
+  margin-bottom: 28px;
 }
 
 .modal-header h2 {
@@ -488,24 +499,35 @@ onMounted(() => {
 .close-btn {
   border: none;
   background: #f1f5f9;
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
   font-size: 23px;
   cursor: pointer;
   color: #475569;
+  flex-shrink: 0;
 }
 
+.close-btn:hover {
+  background: #e2e8f0;
+}
+
+/* Form Grid */
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 20px;
+  width: 100%;
 }
 
+/* Form Groups */
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 100%;
+  min-width: 0;
 }
 
 .form-group label {
@@ -514,32 +536,49 @@ onMounted(() => {
   font-weight: 600;
 }
 
+/* Input Fields */
 .form-group input {
-  padding: 11px;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
   border: 1px solid #cbd5e1;
-  border-radius: 7px;
+  border-radius: 8px;
   outline: none;
   font-size: 13px;
-  width: 100%;
+  color: #334155;
+  background: #ffffff;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.form-group input::placeholder {
+  color: #98a2b3;
 }
 
 .form-group input:focus {
   border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
+/* Modal Buttons */
 .modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 30px;
 }
 
 .cancel-btn,
 .save-btn {
-  padding: 11px 17px;
+  min-height: 42px;
+  padding: 0 18px;
   border: none;
-  border-radius: 7px;
+  border-radius: 8px;
   cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .cancel-btn {
@@ -547,9 +586,17 @@ onMounted(() => {
   color: #334155;
 }
 
+.cancel-btn:hover {
+  background: #cbd5e1;
+}
+
 .save-btn {
   background: #2563eb;
   color: white;
+}
+
+.save-btn:hover {
+  background: #1d4ed8;
 }
 
 .save-btn:disabled {
@@ -557,12 +604,14 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
+/* Tablet */
 @media (max-width: 900px) {
   .main-content {
     padding: 20px;
   }
 }
 
+/* Mobile */
 @media (max-width: 600px) {
   .dashboard-layout {
     flex-direction: column;
@@ -575,14 +624,26 @@ onMounted(() => {
   .dashboard-header {
     align-items: flex-start;
     gap: 15px;
+    flex-direction: column;
   }
 
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  .modal-overlay {
+    padding: 12px;
   }
 
   .modal {
-    padding: 20px;
+    padding: 22px 18px;
+    max-height: 94vh;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
   }
 }
+
 </style>

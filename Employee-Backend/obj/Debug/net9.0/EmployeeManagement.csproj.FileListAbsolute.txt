@@ -302,3 +302,7 @@ C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\refint\EmployeeManagemen
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\EmployeeManagement.pdb
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\EmployeeManagement.genruntimeconfig.cache
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\ref\EmployeeManagement.dll
+C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\EmployeeManagement.sourcelink.json
+C:\EmployeeManagement\Employee-Backend\bin\Debug\net9.0\MailKit.dll
+C:\EmployeeManagement\Employee-Backend\bin\Debug\net9.0\MimeKit.Core.dll
+C:\EmployeeManagement\Employee-Backend\bin\Debug\net9.0\System.Formats.Asn1.dll

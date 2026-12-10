@@ -84,5 +84,11 @@ namespace EmployeeManagement.Repositories
 
             return true;
         }
+
+        public async Task<Employee?> GetByApplicationUserIdAsync(string userId)
+        {
+            return await _context.Employees
+                .FirstOrDefaultAsync(e => e.ApplicationUserId == userId);
+        }
     }
 }

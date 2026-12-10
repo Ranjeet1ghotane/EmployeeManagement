@@ -81,7 +81,7 @@ namespace EmployeeManagement.Services
 
         }
 
-        public async Task<EmployeeResponseDto> GetEmpById(int id)
+        public async Task<EmployeeResponseDto?> GetEmpById(int id)
         {
             var employee = await _repository.GetEmpById(id);
             if (employee == null)
@@ -141,6 +141,28 @@ namespace EmployeeManagement.Services
             }
 
             return true;
+        }
+
+        public async Task<EmployeeProfileDto?> GetMyProfileAsync(
+    string userId)
+        {
+            var employee = await _repository
+                .GetByApplicationUserIdAsync(userId);
+
+            if (employee == null)
+            {
+                return null;
+            }
+
+            return new EmployeeProfileDto
+            {
+                FirstName = employee.FirstName,
+                LastName = employee.LastName,
+                Email = employee.Email,
+                PhoneNumber = employee.PhoneNumber,
+                Department = employee.Department,
+                Salary = employee.Salary
+            };
         }
     }
 }

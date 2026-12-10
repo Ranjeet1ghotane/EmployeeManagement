@@ -4,6 +4,6 @@ namespace EmployeeManagement.API.Interfaces
 {
     public interface IJwtTokenService
     {
-        string GenerateToken(ApplicationUser user);
+        Task<string> GenerateToken(ApplicationUser user);
     }
 }

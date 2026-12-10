@@ -10,12 +10,16 @@ namespace EmployeeManagement.API.DTOs.Auth
         [Required]
         public string LastName { get; set; }
 
-        [Required]
-        [EmailAddress]
+        [Required, EmailAddress]
         public string Email { get; set; }
 
-        [Required]
-        [MinLength(8)]
+        [Required, MinLength(8)]
         public string Password { get; set; }
+
+        [Required]
+        public string PhoneNumber { get; set; }
+
+        [Required]
+        public string Department { get; set; }
     }
 }

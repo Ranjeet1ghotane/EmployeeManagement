@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
@@ -10,7 +9,9 @@ const registerData = ref({
   firstName: "",
   lastName: "",
   email: "",
-  password: ""
+  password: "",
+  phoneNumber: "",
+  department: ""
 });
 
 const message = ref("");
@@ -27,8 +28,18 @@ const register = async () => {
   const lastName = registerData.value.lastName.trim();
   const email = registerData.value.email.trim();
   const password = registerData.value.password;
+  const phoneNumber = registerData.value.phoneNumber.trim();
+  const department = registerData.value.department.trim();
 
-  if (!firstName || !lastName || !email || !password) {
+
+  if (
+    !firstName ||
+    !lastName ||
+    !email ||
+    !password ||
+    !phoneNumber ||
+    !department
+  ) {
     message.value = "Please fill in all fields.";
     messageType.value = "error";
     return;
@@ -47,7 +58,9 @@ const register = async () => {
       firstName,
       lastName,
       email,
-      password
+      password,
+      phoneNumber,
+      department
     };
 
     const response = await api.post(
@@ -64,7 +77,9 @@ const register = async () => {
       firstName: "",
       lastName: "",
       email: "",
-      password: ""
+      password: "",
+      phoneNumber: "",
+      department: ""
     };
 
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -174,15 +189,8 @@ const register = async () => {
                 <label for="firstName">First Name</label>
 
                 <div class="input-wrapper">
-                  <input
-                    id="firstName"
-                    type="text"
-                    placeholder="First name"
-                    v-model="registerData.firstName"
-                    autocomplete="given-name"
-                    required
-                    :disabled="isLoading"
-                  />
+                  <input id="firstName" type="text" placeholder="First name" v-model="registerData.firstName"
+                    autocomplete="given-name" required :disabled="isLoading" />
                 </div>
               </div>
 
@@ -190,15 +198,8 @@ const register = async () => {
                 <label for="lastName">Last Name</label>
 
                 <div class="input-wrapper">
-                  <input
-                    id="lastName"
-                    type="text"
-                    placeholder="Last name"
-                    v-model="registerData.lastName"
-                    autocomplete="family-name"
-                    required
-                    :disabled="isLoading"
-                  />
+                  <input id="lastName" type="text" placeholder="Last name" v-model="registerData.lastName"
+                    autocomplete="family-name" required :disabled="isLoading" />
                 </div>
               </div>
 
@@ -209,15 +210,28 @@ const register = async () => {
 
               <div class="input-wrapper">
                 <span class="input-icon">✉</span>
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="name@example.com"
-                  v-model="registerData.email"
-                  autocomplete="email"
-                  required
-                  :disabled="isLoading"
-                />
+                <input id="email" type="email" placeholder="name@example.com" v-model="registerData.email"
+                  autocomplete="email" required :disabled="isLoading" />
+              </div>
+            </div>
+
+            <!-- Phone Number -->
+            <div class="form-group">
+              <label for="phoneNumber">Phone Number</label>
+
+              <div class="input-wrapper">
+                <input id="phoneNumber" type="tel" placeholder="Enter phone number" v-model="registerData.phoneNumber"
+                  autocomplete="tel" required :disabled="isLoading" />
+              </div>
+            </div>
+
+            <!-- Department -->
+            <div class="form-group">
+              <label for="department">Department</label>
+
+              <div class="input-wrapper">
+                <input id="department" type="text" placeholder="Enter department" v-model="registerData.department"
+                  required :disabled="isLoading" />
               </div>
             </div>
 
@@ -226,16 +240,8 @@ const register = async () => {
 
               <div class="input-wrapper">
                 <span class="input-icon">⌑</span>
-                <input
-                  id="password"
-                  type="password"
-                  placeholder="Create a password"
-                  v-model="registerData.password"
-                  autocomplete="new-password"
-                  minlength="8"
-                  required
-                  :disabled="isLoading"
-                />
+                <input id="password" type="password" placeholder="Create a password" v-model="registerData.password"
+                  autocomplete="new-password" minlength="8" required :disabled="isLoading" />
               </div>
 
               <small>
@@ -244,24 +250,14 @@ const register = async () => {
               </small>
             </div>
 
-            <button
-              type="submit"
-              class="submit-btn"
-              :disabled="isLoading"
-            >
+            <button type="submit" class="submit-btn" :disabled="isLoading">
               {{ isLoading ? "Creating Account..." : "Create Account" }}
               <span v-if="!isLoading">→</span>
             </button>
 
           </form>
 
-          <p
-            v-if="message"
-            class="message"
-            :class="messageType"
-            role="status"
-            aria-live="polite"
-          >
+          <p v-if="message" class="message" :class="messageType" role="status" aria-live="polite">
             {{ message }}
           </p>
 
@@ -332,7 +328,7 @@ const register = async () => {
 .welcome-panel::after {
   content: "";
   position: absolute;
-  border: 1px solid rgba(255,255,255,0.13);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -387,7 +383,7 @@ const register = async () => {
   display: inline-block;
   padding: 8px 12px;
   border-radius: 20px;
-  background: rgba(255,255,255,0.13);
+  background: rgba(255, 255, 255, 0.13);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -404,7 +400,7 @@ const register = async () => {
   color: #bfdbfe;
 }
 
-.welcome-content > p {
+.welcome-content>p {
   color: #dbeafe;
   font-size: 15px;
   line-height: 1.8;
@@ -429,7 +425,7 @@ const register = async () => {
   height: 23px;
   display: grid;
   place-items: center;
-  background: rgba(255,255,255,0.18);
+  background: rgba(255, 255, 255, 0.18);
   border-radius: 50%;
   font-weight: 700;
 }
@@ -521,7 +517,7 @@ const register = async () => {
 .input-wrapper:focus-within {
   border-color: #2563eb;
   background: white;
-  box-shadow: 0 0 0 4px rgba(37,99,235,0.10);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
 }
 
 .input-icon {
@@ -573,7 +569,7 @@ const register = async () => {
 
 .submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(37,99,235,0.25);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
 }
 
 .submit-btn:disabled {
