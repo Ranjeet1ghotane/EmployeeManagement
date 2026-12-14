@@ -295,7 +295,6 @@ C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\staticwebassets.build.js
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\staticwebassets.build.json.cache
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\staticwebassets.development.json
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\staticwebassets.build.endpoints.json
-C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\staticwebassets.upToDateCheck.txt
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\Employee.61744648.Up2Date
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\EmployeeManagement.dll
 C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\refint\EmployeeManagement.dll
@@ -306,3 +305,8 @@ C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\EmployeeManagement.sourc
 C:\EmployeeManagement\Employee-Backend\bin\Debug\net9.0\MailKit.dll
 C:\EmployeeManagement\Employee-Backend\bin\Debug\net9.0\MimeKit.Core.dll
 C:\EmployeeManagement\Employee-Backend\bin\Debug\net9.0\System.Formats.Asn1.dll
+C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\rpswa.dswa.cache.json
+C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\rjimswa.dswa.cache.json
+C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\rjsmrazor.dswa.cache.json
+C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\rjsmcshtml.dswa.cache.json
+C:\EmployeeManagement\Employee-Backend\obj\Debug\net9.0\swae.build.ex.cache
