@@ -14,10 +14,118 @@ const registerData = ref({
   department: ""
 });
 
+//for registration
 const message = ref("");
 const messageType = ref("");
 const isLoading = ref(false);
 
+//For validating mail befor register
+const isSendingCode = ref(false);
+const isVerifyingCode = ref(false);
+const verificationCode = ref("");
+const verificationToken = ref("");
+const isEmailVerified = ref(false);
+const codeSent = ref(false);
+const verifiedEmail = ref("");
+
+//sendVerificationCode function for sending verification code to mail
+const sendVerificationCode = async () => {
+  message.value = "";
+  messageType.value = "";
+
+  const email = registerData.value.email.trim();
+
+  if (!email) {
+    message.value = "Please enter your email address.";
+    messageType.value = "error";
+    return;
+  }
+
+  isSendingCode.value = true;
+
+  try {
+    await api.post(
+      "/api/auth/send-verification-code",
+      { email }
+    );
+
+    codeSent.value = true;
+
+    message.value = "Verification code sent to your email.";
+    messageType.value = "success";
+
+  } catch (error) {
+    console.error("Send Verification Code Error:", error);
+
+    message.value =
+      error.response?.data?.message ||
+      "Unable to send verification code.";
+
+    messageType.value = "error";
+
+  } finally {
+    isSendingCode.value = false;
+  }
+};
+
+//Verify email function 
+const verifyEmail = async () => {
+  message.value = "";
+  messageType.value = "";
+
+  const email = registerData.value.email.trim();
+  const code = verificationCode.value.trim();
+
+  if (!code) {
+    message.value = "Please enter the verification code.";
+    messageType.value = "error";
+    return;
+  }
+
+  isVerifyingCode.value = true;
+
+  try {
+    const response = await api.post(
+      "/api/auth/verify-email",
+      {
+        email,
+        code
+      }
+    );
+
+    verificationToken.value =
+      response.data.verificationToken;
+
+    verifiedEmail.value = email;
+    isEmailVerified.value = true;
+
+    message.value = "Email verified successfully!";
+    messageType.value = "success";
+
+  } catch (error) {
+    console.error("Email Verification Error:", error);
+
+    message.value =
+      error.response?.data?.message ||
+      "Invalid or expired verification code.";
+
+    messageType.value = "error";
+
+  } finally {
+    isVerifyingCode.value = false;
+  }
+};
+
+//whenever the email changes, its previous verification is cleared.
+const resetEmailVerification = () => {
+  isEmailVerified.value = false;
+  verificationToken.value = "";
+  verificationCode.value = "";
+  verifiedEmail.value = "";
+  codeSent.value = false;
+};
+
+//Register function for registering user
 const register = async () => {
   message.value = "";
   messageType.value = "";
@@ -51,6 +159,15 @@ const register = async () => {
     return;
   }
 
+  if (
+    !isEmailVerified.value ||
+    verifiedEmail.value !== email
+  ) {
+    message.value = "Please verify your email before registering.";
+    messageType.value = "error";
+    return;
+  }
+
   isLoading.value = true;
 
   try {
@@ -60,7 +177,8 @@ const register = async () => {
       email,
       password,
       phoneNumber,
-      department
+      department,
+      verificationToken: verificationToken.value
     };
 
     const response = await api.post(
@@ -81,6 +199,9 @@ const register = async () => {
       phoneNumber: "",
       department: ""
     };
+
+    //After successful registration, also reset the verification variables:
+    resetEmailVerification();
 
     await new Promise(resolve => setTimeout(resolve, 1000));
 
@@ -205,14 +326,57 @@ const register = async () => {
 
             </div>
 
+            <!-- Allows users to enter their email address and request a verification code.
+            Displays the verification status and prevents email changes during verification. -->
             <div class="form-group">
               <label for="email">Email Address</label>
 
               <div class="input-wrapper">
                 <span class="input-icon">✉</span>
+
                 <input id="email" type="email" placeholder="name@example.com" v-model="registerData.email"
-                  autocomplete="email" required :disabled="isLoading" />
+                  @input="resetEmailVerification" autocomplete="email" required
+                  :disabled="isLoading || isSendingCode || isVerifyingCode" />
+
+                <span v-if="isEmailVerified" class="verified-label">
+                  ✓ Verified
+                </span>
               </div>
+
+              <button type="button" class="verify-btn" @click="sendVerificationCode"
+                :disabled="isSendingCode || isVerifyingCode || isEmailVerified">
+                {{
+                  isSendingCode
+                    ? "Sending..."
+                    : codeSent
+                      ? "Code Sent"
+                      : "Verify Email"
+                }}
+              </button>
+            </div>
+
+            <!-- Displays the 6-digit email verification code input after the code is sent.
+              Allows users to submit the code for verification and handles the verification loading state. -->
+            <div v-if="codeSent && !isEmailVerified" class="form-group">
+
+              <label for="verificationCode">
+                Email Verification Code
+              </label>
+
+              <div class="input-wrapper">
+                <input id="verificationCode" type="text" placeholder="Enter 6-digit code" v-model="verificationCode"
+                  maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+              </div>
+
+              <button type="button" class="verify-btn" @click="verifyEmail"
+                :disabled="isVerifyingCode || !verificationCode.trim()">
+                {{
+                  isVerifyingCode
+                    ? "Verifying..."
+                : "Verify Code"
+                }}
+              </button>
+
             </div>
 
             <!-- Phone Number -->
@@ -639,6 +803,38 @@ const register = async () => {
 
 .mobile-brand {
   display: none;
+}
+
+/* Styles the email verification button with hover and disabled states.
+   Displays a green Verified label to indicate successful email verification. */
+   .verify-btn {
+  margin-top: 9px;
+  padding: 10px 15px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: white;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.verify-btn:hover:not(:disabled) {
+  background: #eff6ff;
+}
+
+.verify-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.verified-label {
+  padding-right: 12px;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 @media (max-width: 800px) {

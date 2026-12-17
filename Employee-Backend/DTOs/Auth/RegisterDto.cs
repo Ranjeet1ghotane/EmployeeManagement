@@ -21,5 +21,8 @@ namespace EmployeeManagement.API.DTOs.Auth
 
         [Required]
         public string Department { get; set; }
+
+        [Required]
+        public string VerificationToken { get; set; } = string.Empty;
     }
 }
