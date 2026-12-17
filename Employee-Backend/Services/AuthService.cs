@@ -13,15 +13,18 @@ namespace EmployeeManagement.API.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IJwtTokenService _jwtTokenService;
         private readonly IEmployeeRepository _employeeRepository;
+        private readonly IRegistrationEmailService _registrationEmailService;
 
         public AuthService(
             UserManager<ApplicationUser> userManager,
             IJwtTokenService jwtTokenService,
-            IEmployeeRepository employeeRepository)
+            IEmployeeRepository employeeRepository,
+             IRegistrationEmailService registrationEmailService)
         {
             _userManager = userManager;
             _jwtTokenService = jwtTokenService;
             _employeeRepository = employeeRepository;
+            _registrationEmailService = registrationEmailService;
         }
 
         public async Task<string?> Register(RegisterDto dto)
@@ -31,6 +34,18 @@ namespace EmployeeManagement.API.Services
             if (existingUser != null)
             {
                 return "Email already registered";
+            }
+
+            // Validate email verification proof.
+            bool isVerified =
+                await _registrationEmailService.ConsumeVerificationAsync(
+                    dto.Email,
+                    dto.VerificationToken
+                );
+
+            if (!isVerified)
+            {
+                return "Please verify your email before registering.";
             }
 
             var user = new ApplicationUser

@@ -89,6 +89,8 @@ builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 
+builder.Services.AddScoped<IRegistrationEmailService, RegistrationEmailService>();
+
 
 builder.Services.AddCors(options =>
 {
@@ -96,8 +98,7 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-                "http://localhost:5173",
-                "https://employee-management-sigma-black.vercel.app"
+                "http://localhost:5173"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
@@ -126,8 +127,8 @@ using (var scope = app.Services.CreateScope())
 
 // Middleware
 app.UseHttpsRedirection();
-
-app.UseCors("VueFrontend");
+app.UseRouting();
+app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
 app.UseAuthorization();

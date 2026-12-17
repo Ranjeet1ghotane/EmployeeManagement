@@ -1,5 +1,6 @@
 ﻿using EmployeeManagement.API.DTOs.Auth;
 using EmployeeManagement.API.Interfaces;
+using EmployeeManagement.DTOs.Registration;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EmployeeManagement.API.Controllers
@@ -9,11 +10,64 @@ namespace EmployeeManagement.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+        private readonly IRegistrationEmailService _registrationEmailService;
 
-        public AuthController(IAuthService authService)
+        public AuthController(IAuthService authService,
+            IRegistrationEmailService registrationEmailService)
         {
             _authService = authService;
+            _registrationEmailService = registrationEmailService;
+
         }
+
+        // Send registration verification code.
+        [HttpPost("send-verification-code")]
+        public async Task<IActionResult> SendVerificationCode(
+            SendVerificationCodeDto dto)
+        {
+            var result =
+                await _registrationEmailService.SendVerificationCodeAsync(
+                    dto.Email
+                );
+
+            if (result != null)
+            {
+                return BadRequest(new { message = result });
+            }
+
+            return Ok(new
+            {
+                message = "Verification code sent successfully."
+            });
+        }
+
+        // Verify registration email.
+        [HttpPost("verify-email")]
+        public async Task<IActionResult> VerifyEmail(
+            VerifyRegistrationEmailDto dto)
+        {
+            var verificationToken =
+                await _registrationEmailService.VerifyCodeAsync(
+                    dto.Email,
+                    dto.Code
+                );
+
+            if (verificationToken == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Invalid or expired verification code."
+                });
+            }
+
+            return Ok(new
+            {
+                message = "Email verified successfully.",
+                verificationToken
+            });
+        }
+
+
 
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDto dto)
