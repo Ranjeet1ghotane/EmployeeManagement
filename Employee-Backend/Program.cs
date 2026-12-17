@@ -129,7 +129,7 @@ using (var scope = app.Services.CreateScope())
 // Middleware
 app.UseHttpsRedirection();
 
-app.UseCors("VueFrontend");
+app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
 app.UseAuthorization();
