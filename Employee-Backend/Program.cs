@@ -98,7 +98,8 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-                "http://localhost:5173"
+                "http://localhost:5173",
+                "https://employee-management-sigma-black.vercel.app"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
@@ -127,8 +128,8 @@ using (var scope = app.Services.CreateScope())
 
 // Middleware
 app.UseHttpsRedirection();
-app.UseRouting();
-app.UseCors("AllowFrontend");
+
+app.UseCors("VueFrontend");
 
 app.UseAuthentication();
 app.UseAuthorization();
