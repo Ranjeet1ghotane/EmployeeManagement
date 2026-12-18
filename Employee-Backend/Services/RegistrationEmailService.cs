@@ -56,8 +56,8 @@ namespace EmployeeManagement.API.Services
 
             // Temporarily store the hashed code.
             _cache.Set(
-                cacheKey,
-                otpData,
+                cacheKey,       // Where to store it (unique name)
+                otpData,        // What to store (hash + attempts)
                 TimeSpan.FromMinutes(10)
             );
 
@@ -93,7 +93,8 @@ namespace EmployeeManagement.API.Services
             string code)
         {
             email = email.Trim();
-
+            //Using the email's cache key,
+            //we retrieve the previously stored OTP hash and attempt count.
             string cacheKey = GetOtpCacheKey(email);
 
             if (!_cache.TryGetValue(
