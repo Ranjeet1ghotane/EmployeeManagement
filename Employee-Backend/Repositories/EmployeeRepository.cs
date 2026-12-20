@@ -28,51 +28,43 @@ namespace EmployeeManagement.Repositories
 
         public async Task<Employee?> DeleteEmpById(int id)
         {
+            Console.WriteLine("Step 1: Finding employee");
+
             var employee = await _context.Employees.FindAsync(id);
 
             if (employee == null)
-            {
                 return null;
-            }
 
-            await using var transaction =
-                await _context.Database.BeginTransactionAsync();
+            Console.WriteLine("Step 2: Finding Identity user");
 
-            try
+            var user = string.IsNullOrEmpty(employee.ApplicationUserId)
+                ? null
+                : await _userManager.FindByIdAsync(employee.ApplicationUserId);
+
+            Console.WriteLine("Step 3: Deleting employee");
+
+            _context.Employees.Remove(employee);
+            await _context.SaveChangesAsync();
+
+            Console.WriteLine("Step 4: Deleting Identity user");
+
+            if (user != null)
             {
-                var user = string.IsNullOrEmpty(employee.ApplicationUserId)
-                    ? null
-                    : await _userManager.FindByIdAsync(employee.ApplicationUserId);
+                var result = await _userManager.DeleteAsync(user);
 
-                // First delete employee
-                _context.Employees.Remove(employee);
-                await _context.SaveChangesAsync();
-
-                // Then delete Identity user
-                if (user != null)
+                if (!result.Succeeded)
                 {
-                    var identityResult = await _userManager.DeleteAsync(user);
-
-                    if (!identityResult.Succeeded)
-                    {
-                        throw new Exception(
-                            string.Join(", ",
-                                identityResult.Errors.Select(e => e.Description))
-                        );
-                    }
+                    throw new Exception(
+                        string.Join(", ",
+                            result.Errors.Select(e => e.Description))
+                    );
                 }
-
-                await transaction.CommitAsync();
-
-                return employee;
             }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
+
+            Console.WriteLine("Step 5: Deletion completed");
+
+            return employee;
         }
-
         public async Task<List<Employee>> GetAllAsync()
         {
             return await _context.Employees.ToListAsync();
