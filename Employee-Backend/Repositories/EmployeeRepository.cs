@@ -35,25 +35,42 @@ namespace EmployeeManagement.Repositories
                 return null;
             }
 
-            var user = await _userManager.FindByIdAsync(employee.ApplicationUserId);
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
 
-            if (user != null)
+            try
             {
-                var identityResult = await _userManager.DeleteAsync(user);
+                var user = string.IsNullOrEmpty(employee.ApplicationUserId)
+                    ? null
+                    : await _userManager.FindByIdAsync(employee.ApplicationUserId);
 
-                if (!identityResult.Succeeded)
+                // First delete employee
+                _context.Employees.Remove(employee);
+                await _context.SaveChangesAsync();
+
+                // Then delete Identity user
+                if (user != null)
                 {
-                    throw new Exception(
-                        string.Join(", ",
-                            identityResult.Errors.Select(e => e.Description))
-                    );
+                    var identityResult = await _userManager.DeleteAsync(user);
+
+                    if (!identityResult.Succeeded)
+                    {
+                        throw new Exception(
+                            string.Join(", ",
+                                identityResult.Errors.Select(e => e.Description))
+                        );
+                    }
                 }
+
+                await transaction.CommitAsync();
+
+                return employee;
             }
-
-            _context.Employees.Remove(employee);
-            await _context.SaveChangesAsync();
-
-            return employee;
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<List<Employee>> GetAllAsync()
