@@ -4,12 +4,15 @@ using EmployeeManagement.Interfaces;
 using EmployeeManagement.Models;
 using EmployeeManagement.API.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using EmployeeManagement.API.Models;
 
 namespace EmployeeManagement.Repositories
 {
     public class EmployeeRepository:IEmployeeRepository
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
         public EmployeeRepository(ApplicationDbContext context)
         {
             _context = context;
@@ -25,15 +28,32 @@ namespace EmployeeManagement.Repositories
 
         public async Task<Employee?> DeleteEmpById(int id)
         {
-            var result = await _context.Employees.FindAsync(id);
-            if (result == null)
+            var employee = await _context.Employees.FindAsync(id);
+
+            if (employee == null)
             {
                 return null;
             }
 
-            _context.Employees.Remove(result);
+            var user = await _userManager.FindByIdAsync(employee.ApplicationUserId);
+
+            if (user != null)
+            {
+                var identityResult = await _userManager.DeleteAsync(user);
+
+                if (!identityResult.Succeeded)
+                {
+                    throw new Exception(
+                        string.Join(", ",
+                            identityResult.Errors.Select(e => e.Description))
+                    );
+                }
+            }
+
+            _context.Employees.Remove(employee);
             await _context.SaveChangesAsync();
-            return result;
+
+            return employee;
         }
 
         public async Task<List<Employee>> GetAllAsync()
