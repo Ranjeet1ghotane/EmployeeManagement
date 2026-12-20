@@ -109,18 +109,17 @@ builder.Services.AddCors(options =>
 
 
 var app = builder.Build();
-// Create default roles
+
 await RoleSeeder.SeedRolesAsync(app.Services);
 
-
-// Middleware
 app.UseHttpsRedirection();
+
+app.UseRouting();
 
 app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
 app.UseAuthorization();
-
 
 app.MapControllers();
 
