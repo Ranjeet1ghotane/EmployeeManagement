@@ -13,9 +13,13 @@ namespace EmployeeManagement.Repositories
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
-        public EmployeeRepository(ApplicationDbContext context)
+        private readonly ILogger<EmployeeRepository> _logger;
+
+        public EmployeeRepository(ApplicationDbContext context, UserManager<ApplicationUser> userManager, ILogger<EmployeeRepository> logger)
         {
             _context = context;
+            _userManager = userManager;
+            _logger = logger;
         }
         public async Task<Employee> AddAsync(Employee employee)
         {
@@ -26,45 +30,56 @@ namespace EmployeeManagement.Repositories
             return employee;
         }
 
+
+
         public async Task<Employee?> DeleteEmpById(int id)
         {
-            Console.WriteLine("Step 1: Finding employee");
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
 
-            var employee = await _context.Employees.FindAsync(id);
-
-            if (employee == null)
-                return null;
-
-            Console.WriteLine("Step 2: Finding Identity user");
-
-            var user = string.IsNullOrEmpty(employee.ApplicationUserId)
-                ? null
-                : await _userManager.FindByIdAsync(employee.ApplicationUserId);
-
-            Console.WriteLine("Step 3: Deleting employee");
-
-            _context.Employees.Remove(employee);
-            await _context.SaveChangesAsync();
-
-            Console.WriteLine("Step 4: Deleting Identity user");
-
-            if (user != null)
+            try
             {
-                var result = await _userManager.DeleteAsync(user);
+                var employee = await _context.Employees.FindAsync(id);
 
-                if (!result.Succeeded)
+                if (employee == null)
+                    return null;
+
+                ApplicationUser? user = null;
+
+                if (!string.IsNullOrEmpty(employee.ApplicationUserId))
                 {
-                    throw new Exception(
-                        string.Join(", ",
-                            result.Errors.Select(e => e.Description))
-                    );
+                    user = await _userManager.FindByIdAsync(
+                        employee.ApplicationUserId);
                 }
+
+                _context.Employees.Remove(employee);
+                await _context.SaveChangesAsync();
+
+                if (user != null)
+                {
+                    var result = await _userManager.DeleteAsync(user);
+
+                    if (!result.Succeeded)
+                    {
+                        var errors = string.Join(", ",
+                            result.Errors.Select(e => e.Description));
+
+                        throw new Exception(errors);
+                    }
+                }
+
+                await transaction.CommitAsync();
+
+                return employee;
             }
-
-            Console.WriteLine("Step 5: Deletion completed");
-
-            return employee;
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
+
+
         public async Task<List<Employee>> GetAllAsync()
         {
             return await _context.Employees.ToListAsync();

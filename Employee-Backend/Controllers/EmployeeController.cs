@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace EmployeeManagement.Controllers
 {
+  
     [Authorize(Roles = "Administrator")]
     [Route("api/[controller]")]
     [ApiController]
@@ -50,11 +51,12 @@ namespace EmployeeManagement.Controllers
             return Ok(employee);
         }
 
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteById(int id)
         {
             var result = await _service.DeleteEmpById(id);
-            if(result == null)
+            if (result == null)
             {
                 return NotFound("Employee not found");
             }
